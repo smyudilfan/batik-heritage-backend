@@ -1,6 +1,5 @@
-fastapi
-uvicorn[standard]
-tensorflow
+fastapi[standard]
+tensorflow==2.22.1
 numpy
 pillow
 python-multipart
