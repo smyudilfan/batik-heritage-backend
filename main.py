@@ -5,7 +5,7 @@ import tensorflow as tf
 
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image
+from PIL import Image, ImageOps
 from io import BytesIO
 
 app = FastAPI(title="Batik Heritage AI API")
@@ -41,11 +41,12 @@ def health():
 @app.post("/api/predict")
 async def predict(file: UploadFile = File(...)):
     image_bytes = await file.read()
-    image = Image.open(BytesIO(image_bytes)).convert("RGB")
-    image = image.resize((224, 224))
+    # Sama persis dengan fungsi muat_gambar() saat training
+    image = ImageOps.exif_transpose(Image.open(BytesIO(image_bytes))).convert("RGB")
+    image = ImageOps.pad(image, (224, 224), color="white")
 
+    # Jangan dibagi 127.5: model sudah punya layer Rescaling sendiri
     image_array = np.array(image, dtype=np.float32)
-    image_array = image_array / 127.5 - 1.0
     image_array = np.expand_dims(image_array, axis=0)
 
     predictions = model.predict(image_array, verbose=0)[0]
